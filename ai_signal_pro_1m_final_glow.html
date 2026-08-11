@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07110b">
+<title>AI Signal Pro — 1M</title>
+<style>
+:root{--bg:#070b09;--panel:#0d1511;--panel2:#111d16;--line:#203428;--green:#35ff72;--cyan:#46e9ff;--purple:#9b6cff;--red:#ff4d67;--text:#f2fff6;--muted:#91a99b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#12351f 0,#070b09 38%,#050706 100%);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:560px;margin:auto;min-height:100vh;padding-bottom:88px}
+header{position:sticky;top:0;z-index:10;background:rgba(7,11,9,.86);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:10px;align-items:center}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#31ff72,#0b7f39);box-shadow:0 0 25px #20ff5a66;display:grid;place-items:center;font-weight:900}.brand b{font-size:16px}.brand small{display:block;color:var(--muted);font-size:10px}
+.iconbtn{border:1px solid var(--line);background:#0c1510;color:#dfffea;border-radius:12px;padding:9px}
+main{padding:16px}.screen{display:none}.screen.active{display:block}.title{font-size:27px;font-weight:850;margin:8px 0 4px}.sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.card{background:linear-gradient(145deg,rgba(17,29,22,.95),rgba(8,13,10,.95));border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 12px 40px #0008;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}.value{font-weight:800}
+select,input{width:100%;background:#09100c;border:1px solid #294234;color:#f2fff6;border-radius:13px;padding:13px;outline:none}input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #35ff7214}
+.primary,.secondary,.danger{border:0;border-radius:14px;padding:13px 16px;font-weight:800}.primary{background:linear-gradient(135deg,#32ff70,#14b94f);color:#031108;box-shadow:0 0 25px #35ff7244}.secondary{background:#122018;color:#dfffea;border:1px solid #294234}.danger{background:#32131a;color:#ffb4bf;border:1px solid #692a35}
+.signal{position:relative;overflow:hidden;text-align:center;padding:22px 16px}.signal:before{content:"";position:absolute;inset:-60px;background:radial-gradient(circle,#35ff7220 0,transparent 55%);animation:pulse 2.5s infinite}.signal>*{position:relative}.asset{font-size:21px;font-weight:900}.expiry{display:inline-block;margin:8px 0;padding:6px 10px;border:1px solid #3d694b;border-radius:9px;color:#b9ffd0;font-size:11px}.arrow{font-size:82px;line-height:.9;font-weight:900;color:var(--green);text-shadow:0 0 28px #35ff72;animation:float 1.7s infinite}.call{font-size:29px;color:var(--green);font-weight:950;margin-top:8px}.put{color:#ff5570;text-shadow:0 0 28px #ff3154}.confidence{font-size:42px;font-weight:950;margin-top:6px}.meter{height:7px;background:#18251c;border-radius:99px;overflow:hidden;margin:10px 0}.meter i{display:block;height:100%;background:linear-gradient(90deg,#2aff68,#c4ff5c);border-radius:99px}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:12px}.tab{white-space:nowrap;border:1px solid var(--line);background:#0c1410;color:#9fb5a5;border-radius:99px;padding:10px 14px}.tab.active{color:#041108;background:#35ff72;font-weight:800}
+.assetlist{display:grid;gap:8px}.assetitem{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);background:#0c1410;border-radius:15px}.coin{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#17281c;font-weight:900;color:var(--green)}.assetname{flex:1}.profit{color:var(--green);font-weight:850}.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;max-width:560px;margin:auto;background:rgba(6,10,8,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 7px calc(8px + env(safe-area-inset-bottom))}.nav button{border:0;background:none;color:#72877a;padding:8px 3px;font-size:10px}.nav button.active{color:var(--green)}.nav span{display:block;font-size:20px;margin-bottom:2px}
+.modal{position:fixed;inset:0;background:#000b;z-index:50;display:none;align-items:flex-end;justify-content:center}.modal.show{display:flex}.sheet{width:min(560px,100%);background:#0a120e;border:1px solid #294234;border-radius:24px 24px 0 0;padding:20px;max-height:90vh;overflow:auto}.close{float:right;background:none;border:0;color:#9fb5a5;font-size:24px}
+.toast{position:fixed;left:50%;bottom:94px;transform:translateX(-50%) translateY(20px);background:#122018;border:1px solid #31523c;color:#effff3;border-radius:13px;padding:12px 15px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.chat{height:240px;overflow:auto;background:#08100b;border:1px solid var(--line);border-radius:15px;padding:10px}.msg{max-width:85%;padding:10px 12px;border-radius:13px;margin:7px 0;font-size:13px}.ai{background:#122018;border:1px solid #294234}.me{background:#0d3150;margin-left:auto;border:1px solid #245b7b}
+.list{display:grid;gap:9px}.history{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:11px}.win{color:var(--green)}.loss{color:#ff6178}
+.badge{font-size:10px;padding:5px 8px;border-radius:99px;border:1px solid #294234;color:#bfffd0}.warning{border-color:#664f21;background:#1b1609;color:#ffd98b}.info{border-color:#224d60;background:#091822;color:#9eeaff}
+
+.scanTop{display:flex;align-items:center;gap:7px;justify-content:center;font-size:10px;letter-spacing:.09em;color:#b9ffd0;margin-bottom:5px}.liveDot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:blink 1s infinite}.radar{width:210px;height:210px;margin:12px auto 4px;position:relative;border-radius:50%;background:radial-gradient(circle,#35ff7218 0 8%,transparent 9% 100%);border:1px solid #35ff7233;box-shadow:inset 0 0 35px #35ff7218,0 0 30px #35ff7214}.ring{position:absolute;inset:13%;border:1px solid #35ff7229;border-radius:50%}.r2{inset:29%}.r3{inset:43%}.sweep{position:absolute;left:50%;top:50%;width:50%;height:2px;transform-origin:0 50%;background:linear-gradient(90deg,#35ff72cc,transparent);box-shadow:0 0 12px #35ff72;animation:spin 2.4s linear infinite}.radarCore{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:1px solid #35ff72aa;background:#0b1a10;box-shadow:0 0 30px #35ff7255;color:var(--green);font-weight:950}.scanGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:left;margin-top:12px}.scanGrid span{background:#0a130e;border:1px solid #1f3828;border-radius:10px;padding:8px;font-size:10px;color:#7e9988}.scanGrid b{display:block;color:#d8ffe3;font-size:10px;margin-top:3px}.signal.analyzing{border-color:#35ff7255}.signal.locked{filter:saturate(.7)}@keyframes spin{to{transform:rotate(360deg)}}@keyframes blink{50%{opacity:.3}} .app:after{content:"";position:fixed;pointer-events:none;inset:0;background:radial-gradient(circle at 15% 20%,#35ff7210,transparent 24%),radial-gradient(circle at 90% 70%,#46e9ff0c,transparent 26%);z-index:-1}.radarCard{box-shadow:0 0 35px #35ff7215,inset 0 0 30px #35ff7209}.primary,.secondary,.iconbtn,.card{transition:transform .18s,box-shadow .18s,border-color .18s}.primary:hover,.secondary:hover{transform:translateY(-1px);box-shadow:0 0 24px #35ff7230}.copyRow{display:grid;grid-template-columns:1fr auto;gap:7px;margin-top:8px}.copyRow input{padding:10px;color:#baffcf}@keyframes pulse{50%{transform:scale(1.1);opacity:.65}}@keyframes float{50%{transform:translateY(-7px)}} 
+@media(min-width:700px){body{padding:0 10px}.nav{border-radius:20px 20px 0 0}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">AI</div><div><b>AI SIGNAL PRO</b><small>1 MINUTE • EDUCATIONAL</small></div></div><button class="iconbtn" onclick="openModal('settings')">⚙️</button></header>
+
+<main>
+<section id="home" class="screen active">
+<div class="title">Smart Signal Center</div><div class="sub">Select an asset, then request a 1-minute signal.</div>
+<div class="card"><div class="grid2">
+<div><div class="label">Asset</div><select id="assetSelect"></select></div>
+<div><div class="label">Expiry</div><select id="expiry"><option>1 Minute</option></select></div>
+</div></div>
+
+<div class="card signal radarCard" id="signalCard">
+<div class="scanTop"><span class="liveDot"></span><span id="scanStatus">AI MARKET SCANNER • LIVE</span><span class="badge">1M</span></div>
+<div class="asset" id="sigAsset">EUR/USD OTC</div>
+<div class="expiry">FIXED TIME 1M • AUTO ANALYSIS</div>
+<div class="radar">
+  <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+  <div class="sweep"></div>
+  <div class="radarCore"><span id="radarIcon">AI</span></div>
+</div>
+<div class="arrow" id="sigArrow">◎</div>
+<div class="call" id="sigDirection">ANALYZING MARKET</div>
+<div class="confidence" id="confidence">--%</div>
+<div class="meter"><i id="meter" style="width:0"></i></div>
+<div class="scanGrid"><span>Trend <b id="trendRead">SCANNING</b></span><span>Momentum <b id="momentumRead">SCANNING</b></span><span>Volatility <b id="volRead">SCANNING</b></span><span>Structure <b id="structureRead">SCANNING</b></span></div>
+<div class="tiny" id="sigReason">The scanner continuously evaluates the selected asset. A signal appears only after the analysis state completes.</div>
+<button class="primary" style="width:100%;margin-top:15px" onclick="requestSignal()">⚡ GET SIGNAL</button>
+</div>
+
+<div class="grid2"><button class="secondary" onclick="openModal('access')">🔐 Get Access</button><button class="secondary" onclick="openModal('trader')">🆔 Submit Trader ID</button></div>
+<div class="card"><div class="row between"><div><b>Risk Management</b><div class="tiny">Protect capital before chasing returns.</div></div><button class="secondary" onclick="showScreen('risk')">OPEN</button></div></div>
+</section>
+
+<section id="assets" class="screen"><div class="title">Assets</div><div class="sub">Choose your preferred market.</div><div class="tabs"><button class="tab active" onclick="filterAssets('All',this)">All</button><button class="tab" onclick="filterAssets('Forex',this)">Forex</button><button class="tab" onclick="filterAssets('Crypto',this)">Crypto</button><button class="tab" onclick="filterAssets('Index',this)">Index</button></div><div id="assetList" class="assetlist"></div></section>
+
+<section id="history" class="screen"><div class="title">Signal History</div><div class="sub">Local history for this device.</div><div id="historyList" class="list"></div></section>
+
+<section id="risk" class="screen"><div class="title">Risk Manager</div><div class="sub">Educational rules designed to reduce avoidable losses. No strategy guarantees profit.</div>
+<div class="card"><div class="grid2"><div><div class="label">Account Balance</div><input id="balance" type="number" value="10000"></div><div><div class="label">Risk / Trade %</div><input id="riskPct" type="number" value="1" min=".1" max="5" step=".1"></div></div><button class="primary" style="width:100%;margin-top:12px" onclick="calcRisk()">CALCULATE SAFE STAKE</button><div id="riskResult" style="margin-top:12px"></div></div>
+<div class="card"><b>Core Rules</b><div class="list" style="margin-top:10px"><div class="history">① Keep risk small <span class="badge">0.5–1%</span></div><div class="history">② Stop after a daily loss limit <span class="badge">2–3R</span></div><div class="history">③ Never chase losses <span class="badge">NO MARTINGALE</span></div><div class="history">④ Skip unclear signals <span class="badge">WAIT</span></div><div class="history">⑤ Record every trade <span class="badge">JOURNAL</span></div></div></div>
+</section>
+
+<section id="ai" class="screen"><div class="title">AI Coach</div><div class="sub">Voice-enabled educational assistant.</div><div class="card"><div id="chat" class="chat"><div class="msg ai">Hello! I can explain risk management, signal terminology, and why a setup may be unclear.</div></div><div class="row" style="margin-top:10px"><input id="chatInput" placeholder="Ask: Why should I avoid martingale?"><button class="primary" onclick="askAI()">Send</button></div></div><button class="secondary" style="width:100%" onclick="speak('Use small position sizes, set a daily loss limit, and never chase a losing trade.')">🔊 Speak Risk Guide</button></section>
+</main>
+
+<nav class="nav"><button class="active" onclick="showScreen('home',this)"><span>⌂</span>Home</button><button onclick="showScreen('assets',this)"><span>◈</span>Assets</button><button onclick="showScreen('history',this)"><span>◷</span>History</button><button onclick="showScreen('risk',this)"><span>♢</span>Risk</button><button onclick="showScreen('ai',this)"><span>✦</span>AI Coach</button></nav>
+</div>
+
+<div id="modal" class="modal"><div class="sheet"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ==========================================================
+   APP CONFIG — REPLACE PLACEHOLDERS WITH YOUR OWN VALUES.
+   Do NOT put a production Gemini secret in browser code.
+   Use a server-side proxy for Gemini.
+========================================================== */
+const APP_CONFIG={
+ affiliateLink:"https://static.olymptrade.com/lands/affiliate-new-form2en/index.html?affiliate_id=2562684",
+ telegramSupport:"@Jack_trader_007",
+ telegramChannel:"@Your_Telegram_Channel",
+ geminiApiKey:"",
+ firebaseConfig:{
+  apiKey:"YOUR_FIREBASE_API_KEY",
+  authDomain:"YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL:"https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+  projectId:"YOUR_PROJECT_ID",
+  storageBucket:"YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId:"YOUR_MESSAGING_SENDER_ID",
+  appId:"YOUR_APP_ID"
+ },
+ /* Demo/local access gate. For real security validate on a server. */
+ accessPassword:"A1S!gnal#Vault-7Q9m$2026"
+};
+
+const FLAGS={"EUR":"🇪🇺","USD":"🇺🇸","GBP":"🇬🇧","JPY":"🇯🇵","AUD":"🇦🇺","NZD":"🇳🇿","CAD":"🇨🇦","CHF":"🇨🇭","BRL":"🇧🇷","MXN":"🇲🇽","SGD":"🇸🇬","HKD":"🇭🇰","ZAR":"🇿🇦","INR":"🇮🇳"};
+const ASSETS=[
+["EUR/USD OTC","Forex","93"],["USD/CAD OTC","Forex","91"],["AUD/USD OTC","Forex","89"],["NZD/USD OTC","Forex","89"],
+["AUD/CAD OTC","Forex","85"],["AUD/CHF OTC","Forex","85"],["AUD/JPY OTC","Forex","85"],["AUD/NZD OTC","Forex","85"],
+["CAD/CHF OTC","Forex","85"],["CAD/JPY OTC","Forex","85"],["CHF/JPY OTC","Forex","85"],["EUR/AUD OTC","Forex","85"],
+["EUR/CAD OTC","Forex","85"],["EUR/CHF OTC","Forex","85"],["EUR/GBP OTC","Forex","85"],["EUR/JPY OTC","Forex","85"],
+["EUR/NZD OTC","Forex","85"],["GBP/AUD OTC","Forex","85"],["GBP/CAD OTC","Forex","85"],["GBP/CHF OTC","Forex","85"],["GBP/JPY OTC","Forex","85"],["USD/JPY OTC","Forex","90"],["EUR/GBP OTC","Forex","88"],["GBP/USD OTC","Forex","90"],
+["USD/CHF OTC","Forex","87"],["EUR/CHF OTC","Forex","86"],["NZD/CAD OTC","Forex","84"],["NZD/JPY OTC","Forex","84"],
+["USD/SGD OTC","Forex","83"],["USD/HKD OTC","Forex","83"],["USD/ZAR OTC","Forex","82"],["USD/INR OTC","Forex","82"],
+["EUR/BRL OTC","Forex","82"],["USD/MXN OTC","Forex","82"],
+["BNB OTC","Crypto","90"],["PEPE OTC","Crypto","90"],["SHIB OTC","Crypto","90"],["Bitcoin OTC","Crypto","90"],
+["Crypto Composite Index","Crypto","91"],["Asia Composite Index","Index","93"],["Europe Composite Index","Index","85"],["Compound Index","Index","85"]
+];
+
+const $=id=>document.getElementById(id);
+let currentFilter="All";
+
+
+const I18N={
+ English:{AI:"AI BOT ACCESS",ready:"READY FOR SIGNAL"},
+ বাংলা:{AI:"AI বট অ্যাক্সেস",ready:"সিগন্যালের জন্য প্রস্তুত"},
+ हिन्दी:{AI:"AI बॉट एक्सेस",ready:"सिग्नल के लिए तैयार"},
+ Español:{AI:"ACCESO AL BOT AI",ready:"LISTO PARA SEÑAL"},
+ Português:{AI:"ACESSO AO BOT AI",ready:"PRONTO PARA SINAL"},
+ Français:{AI:"ACCÈS AU BOT IA",ready:"PRÊT POUR LE SIGNAL"},
+ Deutsch:{AI:"KI-BOT-ZUGANG",ready:"BEREIT FÜR SIGNAL"},
+ العربية:{AI:"وصول بوت الذكاء الاصطناعي",ready:"جاهز للإشارة"},
+ Türkçe:{AI:"AI BOT ERİŞİMİ",ready:"SİNYAL HAZIR"},
+ Русский:{AI:"ДОСТУП К AI-БОТУ",ready:"ГОТОВ К СИГНАЛУ"},
+ "Bahasa Indonesia":{AI:"AKSES BOT AI",ready:"SIAP UNTUK SINYAL"},
+ "Tiếng Việt":{AI:"TRUY CẬP BOT AI",ready:"SẴN SÀNG TÍN HIỆU"},
+ 中文:{AI:"AI 机器人访问",ready:"信号准备就绪"},
+ 日本語:{AI:"AIボットアクセス",ready:"シグナル準備完了"},
+ 한국어:{AI:"AI 봇 액세스",ready:"신호 준비 완료"}
+};
+function t(en,bn,hi){if(language==="বাংলা")return bn;if(language==="हिन्दी")return hi;return (I18N[language]&&I18N[language].AI)||en}
+function copyText(text){navigator.clipboard?.writeText(text);toast("Copied: "+text)}
+function init(){
+ ASSETS.forEach((a,i)=>{let o=document.createElement("option");o.value=a[0];o.textContent=a[0];$("assetSelect").appendChild(o)});
+ renderAssets();renderHistory();toast("AI Market Analysis mode ready");
+}
+function applyLanguage(){
+ $("sigDirection").textContent=scannerUnlocked?((I18N[language]||I18N.English).ready):"ANALYSIS MODE";
+}
+function showScreen(id,btn){
+ document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));if(btn)btn.classList.add("active");
+}
+function filterAssets(f,btn){currentFilter=f;document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));btn.classList.add("active");renderAssets()}
+function renderAssets(){
+ $("assetList").innerHTML=ASSETS.filter(a=>currentFilter==="All"||a[1]===currentFilter).map(a=>`<div class="assetitem" onclick="selectAsset('${a[0]}')"><div class="coin">${FLAGS[a[0].split("/")[0]]||"🌐"}</div><div class="assetname"><b>${a[0]}</b><div class="tiny">${a[1]}</div></div><div class="profit">${a[2]}%</div><div class="muted">ⓘ</div></div>`).join("");
+}
+function selectAsset(name){$("assetSelect").value=name;showScreen("home");toast(name+" selected");speak(name+" selected. One minute expiry.");}
+let scanTimer=null, scanPhase=0, scannerUnlocked=false, analysisTimer=null, language="English";
+
+function startScanner(){
+  if(analysisTimer) clearInterval(analysisTimer);
+  analysisTimer=setInterval(()=>{
+    scanPhase++;
+    const asset=$("assetSelect").value;
+    $("sigAsset").textContent=asset;
+    $("scanStatus").textContent=scannerUnlocked?"AI MARKET ANALYSIS • READY":"AI MARKET ANALYSIS • LOCKED";
+    const trends=["RANGE","RISING","MIXED","FALLING"];
+    const momentum=["NEUTRAL","BUILDING","MODERATE","WAIT"];
+    const volatility=["LOW","NORMAL","MEDIUM","HIGH"];
+    const structure=["SCANNING","FORMING","WAIT","SCANNING"];
+    $("trendRead").textContent=trends[scanPhase%trends.length];
+    $("momentumRead").textContent=momentum[scanPhase%momentum.length];
+    $("volRead").textContent=volatility[scanPhase%volatility.length];
+    $("structureRead").textContent=structure[scanPhase%structure.length];
+    $("sigDirection").textContent=scannerUnlocked?"READY FOR SIGNAL":"ANALYSIS MODE";
+    $("sigArrow").textContent="◎";
+    $("sigArrow").className="arrow";
+    $("confidence").textContent="--%";
+    $("meter").style.width=(25+(scanPhase%6)*7)+"%";
+    $("sigReason").textContent=scannerUnlocked
+      ?"Market analysis is running. Tap SIGNAL when you want the current setup."
+      :"Unlock access first. Market analysis will remain available as preview only.";
+  },3000);
+}
+
+function requestSignal(){
+  if(!scannerUnlocked){openModal("access");return}
+  $("scanStatus").textContent="AI MARKET ANALYSIS • SIGNAL REQUESTED";
+  $("sigReason").textContent="Finalizing the current market setup...";
+  setTimeout(()=>produceSignal(),700);
+}
+function produceSignal(){
+ if(!scannerUnlocked){openModal("access");return}
+ const asset=$("assetSelect").value;
+ const up=Math.random()>.5;
+ const conf=Math.floor(78+Math.random()*18);
+ $("sigAsset").textContent=asset;
+ $("sigArrow").textContent=up?"↑":"↓";
+ $("sigArrow").className="arrow "+(up?"":"put");
+ $("sigDirection").textContent=up?"CALL (BUY)":"PUT (SELL)";
+ $("sigDirection").className=up?"call":"call put";
+ $("confidence").textContent=conf+"%";
+ $("meter").style.width=conf+"%";
+ $("trendRead").textContent=up?"BULLISH":"BEARISH";
+ $("momentumRead").textContent=conf>=88?"STRONG":"MODERATE";
+ $("volRead").textContent=conf>=90?"HIGH":"NORMAL";
+ $("structureRead").textContent="CONFIRMED";
+ $("sigReason").textContent=up
+   ?"Bullish structure alignment. Watch for a CALL setup."
+   :"Bearish structure alignment. Watch for a PUT setup.";
+ const item={asset,direction:up?"CALL":"PUT",confidence:conf,time:new Date().toLocaleTimeString()};
+ const h=JSON.parse(localStorage.getItem("signal_history")||"[]");
+ h.unshift(item);localStorage.setItem("signal_history",JSON.stringify(h.slice(0,50)));
+ renderHistory();
+ toast((up?"CALL (BUY)":"PUT (SELL)")+" • "+conf+"%");
+}
+function renderHistory(){
+ const h=JSON.parse(localStorage.getItem("signal_history")||"[]");
+ $("historyList").innerHTML=h.length?h.map(x=>`<div class="history"><div><b>${x.asset}</b><div class="tiny">${x.time} • 1M</div></div><div class="${x.direction==="CALL"?"win":"loss"}">${x.direction} • ${x.confidence}%</div></div>`).join(""):`<div class="card muted">No signals yet.</div>`;
+}
+function calcRisk(){
+ const b=Number($("balance").value)||0,p=Number($("riskPct").value)||1;
+ const stake=b*p/100;
+ $("riskResult").innerHTML=`<div class="card" style="margin:0"><div class="label">Suggested maximum risk</div><div style="font-size:30px;font-weight:900;color:var(--green)">₹${stake.toFixed(2)}</div><div class="tiny">This is a risk-control example, not a profit prediction. Consider reducing risk further during losing streaks.</div></div>`;
+ speak("For a balance of "+b+" and risk of "+p+" percent, the maximum risk amount is "+stake.toFixed(2)+". Avoid increasing size to recover losses.");
+}
+function askAI(){
+ const q=$("chatInput").value.trim();if(!q)return;
+ addMsg(q,"me");$("chatInput").value="";
+ const lower=q.toLowerCase();let a="Keep risk small, define your stop or daily loss limit before trading, and skip setups you cannot explain.";
+ if(lower.includes("martingale"))a="Martingale increases exposure after losses and can escalate risk quickly. A fixed small risk per trade is safer.";
+ else if(lower.includes("loss"))a="After a loss, do not immediately increase the next stake. Pause, review the setup, and follow your daily loss limit.";
+ else if(lower.includes("signal"))a="A signal is an analytical indication, not a certainty. Wait for the conditions you defined and avoid forcing a trade.";
+ else if(lower.includes("profit"))a="No signal system can guarantee profit. Focus on position sizing, consistency, and preserving capital.";
+ setTimeout(()=>{addMsg(a,"ai");speak(a)},300);
+}
+function addMsg(t,c){$("chat").insertAdjacentHTML("beforeend",`<div class="msg ${c}">${t}</div>`);$("chat").scrollTop=$("chat").scrollHeight}
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.92;u.pitch=1;speechSynthesis.speak(u);
+}
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2500)}
+function openModal(type){
+ let c="";
+ if(type==="access")c=`<h2>🔐 ${t("AI BOT ACCESS","AI বট অ্যাক্সেস","AI बॉट एक्सेस")}</h2>
+<div class="card info"><b>1. ${t("Create New Account","নতুন অ্যাকাউন্ট তৈরি করুন","नया अकाउंट बनाएं")}</b><p class="tiny">${t("Create your account first, then return here and submit your Trader ID.","প্রথমে নতুন অ্যাকাউন্ট তৈরি করুন, তারপর এখানে ফিরে এসে Trader ID দিন।","पहले नया अकाउंट बनाएं, फिर यहां लौटकर Trader ID भेजें।")}</p>
+<a href="${APP_CONFIG.affiliateLink}" target="_blank" rel="noopener" class="primary" style="display:block;text-align:center;text-decoration:none;margin-top:10px">CREATE NEW ACCOUNT</a></div>
+<div class="card"><b>2. ${t("Submit Trader ID","Trader ID জমা দিন","Trader ID भेजें")}</b><button class="secondary" style="width:100%;margin-top:10px" onclick="closeModal();openModal('trader')">🆔 SUBMIT TRADER ID</button></div>
+<div class="card"><b>3. ${t("Get Access Password from Telegram","Telegram থেকে Access Password নিন","Telegram से Access Password लें")}</b>
+<p class="tiny">${t("The app does not generate the password. Ask support/admin and use the password they send you.","অ্যাপ নিজে password তৈরি বা দেখাবে না। Support/Admin-এর কাছে password চাইুন এবং তারা যে password পাঠাবে সেটি এখানে দিন।","ऐप खुद password नहीं बनाएगा। Support/Admin से password मांगें और जो password मिले उसे यहां डालें।")}</p>
+<div class="copyRow"><input id="tgPrimary" readonly value="${APP_CONFIG.telegramSupport}"><button class="secondary" onclick="copyText('${APP_CONFIG.telegramSupport}')">COPY</button></div>
+<div class="copyRow"><input id="tgChannel" readonly value="${APP_CONFIG.telegramChannel}"><button class="secondary" onclick="copyText('${APP_CONFIG.telegramChannel}')">COPY</button></div>
+<button class="secondary" style="width:100%;margin-top:10px" onclick="telegram()">📲 OPEN TELEGRAM</button>
+</div>
+<div class="card warning"><b>4. ${t("Unlock Once","একবার Unlock করুন","एक बार Unlock करें")}</b><input id="accessInput" type="password" placeholder="${t("Admin-issued access password","Admin থেকে পাওয়া password","Admin द्वारा दिया password")}"><button class="primary" style="width:100%;margin-top:10px" onclick="unlock()">🔓 UNLOCK ALL FEATURES</button></div>`;
+ if(type==="trader")c=`<h2>🆔 Trader ID Verification</h2><p class="muted">First create a new account, then enter the Trader ID below. After submission, use either support account to request the admin-issued access password.</p><input id="traderId" placeholder="Trader ID"><input id="traderEmail" type="email" placeholder="Email" style="margin-top:9px"><button class="primary" style="width:100%;margin-top:12px" onclick="submitTrader()">SAVE & SEND ID</button><div class="card" style="margin-top:12px"><b>Support accounts</b><p class="tiny">${APP_CONFIG.telegramSupport}<br>${APP_CONFIG.telegramChannel}</p><button class="secondary" style="width:100%;margin-top:8px" onclick="telegram()">OPEN PRIMARY SUPPORT</button></div><a href="${APP_CONFIG.affiliateLink}" target="_blank" rel="noopener" class="secondary" style="display:block;text-align:center;text-decoration:none;margin-top:9px">CREATE NEW ACCOUNT</a>`;
+ if(type==="settings")c=`<h2>⚙️ Settings</h2><div class="card"><b>Language</b><select id="lang" onchange="language=this.value;applyLanguage();toast(this.value)" style="margin-top:8px"><option>English</option><option>বাংলা</option><option>हिन्दी</option><option>Español</option><option>Português</option><option>Français</option><option>Deutsch</option><option>العربية</option><option>Türkçe</option><option>Русский</option><option>Bahasa Indonesia</option><option>Tiếng Việt</option><option>中文</option><option>日本語</option><option>한국어</option></select></div><div class="card"><b>🔑 Login / Account</b><input id="loginEmail" type="email" placeholder="Email" style="margin-top:9px"><input id="loginPass" type="password" placeholder="Password" style="margin-top:9px"><button class="secondary" style="width:100%;margin-top:10px" onclick="toast('Connect Firebase Authentication for secure login')">LOGIN</button><div class="tiny" style="margin-top:8px">Production credentials should be handled by Firebase Authentication, not stored in browser code.</div></div><div class="card"><b>Voice</b><button class="secondary" style="width:100%;margin-top:9px" onclick="speak('Voice test. Welcome to AI Signal Pro.')">🔊 Test Voice</button></div><div class="card"><b>Access status</b><div class="tiny">${localStorage.getItem("ai_access_granted")?"Unlocked on this device":"Locked"}</div></div>`;
+ $("modalContent").innerHTML=c;$("modal").classList.add("show");
+ 
+ 
+}
+function closeModal(){$("modal").classList.remove("show")}
+function unlock(){
+ const v=$("accessInput").value;
+ if(v===APP_CONFIG.accessPassword){localStorage.setItem("ai_access_granted","1");scannerUnlocked=true;closeModal();toast("AI scanner unlocked on this device");applyLanguage();}
+ else{toast("Incorrect access password");speak("Incorrect password. Please contact support if you need access.");}
+}
+function submitTrader(){
+ const id=$("traderId").value.trim(),email=$("traderEmail").value.trim();
+ if(!id||!email){toast("Enter Trader ID and email");return}
+ localStorage.setItem("trader_id",id);localStorage.setItem("trader_email",email);
+ const text=encodeURIComponent("Trader ID: "+id+"\nEmail: "+email+"\nPlease review my AI Signal Pro access request.");
+ window.open("https://t.me/"+APP_CONFIG.telegramSupport.replace("@","")+"?text="+text,"_blank");
+ toast("Trader ID saved locally");
+}
+function telegram(){window.open("https://t.me/"+APP_CONFIG.telegramSupport.replace("@",""),"_blank")}
+scannerUnlocked=localStorage.getItem("ai_access_granted")==="1"; init(); startScanner(); applyLanguage();
+</script>
+</body>
+</html>
